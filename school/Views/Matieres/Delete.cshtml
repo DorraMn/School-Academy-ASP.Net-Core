@@ -1,0 +1,67 @@
+﻿@model school.Models.Matiere
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    h1, h4 {
+        color: #343a40;
+    }
+
+    .delete-box {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        margin-top: 30px;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border: none;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+    .btn-link {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+    dt {
+        font-weight: 600;
+    }
+</style>
+
+<div class="col-md-6 offset-md-3 delete-box">
+    <h1 class="mb-4">Supprimer</h1>
+
+    <h4>Matière</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.Intitule)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Intitule)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn-link ms-3">Retour à la liste</a>
+    </form>
+</div>

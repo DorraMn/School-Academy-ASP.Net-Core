@@ -1,0 +1,60 @@
+﻿@model school.Models.Groupe
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    h1, h4 {
+        color: #343a40;
+    }
+
+    .container-box {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-link {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+    dt {
+        font-weight: 600;
+    }
+
+    .links-container {
+        margin-top: 20px;
+    }
+</style>
+
+<div class="col-md-6 offset-md-3 container-box">
+    <h1 class="mb-4">Détails</h1>
+
+    <h4 class="mb-3">Groupe</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Nom)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Nom)
+        </dd>
+    </dl>
+
+    <div class="links-container">
+        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-link me-3">✏️ Modifier</a>
+        <a asp-action="Index" class="btn-link">← Retour à la liste</a>
+    </div>
+</div>

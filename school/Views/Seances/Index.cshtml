@@ -1,0 +1,159 @@
+﻿@model IEnumerable<school.Models.Seance>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Index";
+
+    // Correctif : calcul robuste du lundi de la semaine en cours
+    var today = DateTime.Today;
+    var currentWeekStart = today.AddDays(-((today.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)today.DayOfWeek) - 1)); // lundi
+
+    var currentWeekEnd = currentWeekStart.AddDays(4); // vendredi
+
+    var selectedGroupeId = Context.Request.Query["groupeId"].ToString();
+    var selectedEnseignantId = Context.Request.Query["enseignantId"].ToString();
+}
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+
+<div class="container-fluid">
+    <h1 class="text-center my-4 text-primary">Emploi du Temps</h1>
+
+    <!-- Filtres -->
+    <form asp-action="Index" method="get" class="row justify-content-center mb-4">
+        <div class="col-md-4">
+            <label for="groupeId" class="form-label">Groupe :</label>
+            <select name="groupeId" asp-items="ViewBag.GroupeId" class="form-control">
+                <option value="">-- Tous les groupes --</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="enseignantId" class="form-label">Enseignant :</label>
+            <select name="enseignantId" asp-items="ViewBag.EnseignantId" class="form-control">
+                <option value="">-- Tous les enseignants --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+        </div>
+    </form>
+
+    <p class="text-center">
+        <a asp-action="Create" class="btn btn-success">Créer une nouvelle séance</a>
+    </p>
+
+    @if (!string.IsNullOrEmpty(selectedGroupeId) || !string.IsNullOrEmpty(selectedEnseignantId))
+    {
+        <h2 class="my-4">Emploi du Temps de la Semaine</h2>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th class="text-center">Horaire</th>
+                        <th class="text-center">Lundi</th>
+                        <th class="text-center">Mardi</th>
+                        <th class="text-center">Mercredi</th>
+                        <th class="text-center">Jeudi</th>
+                        <th class="text-center">Vendredi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var timeSlot in new[] { "08:00", "10:00", "12:00", "14:00", "16:00" })
+                    {
+                        <tr>
+                            <td class="text-center font-weight-bold">@timeSlot</td>
+                            @foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday })
+                            {
+                                // ✅ Correction ici : pas de décalage
+                                var cellDate = currentWeekStart.AddDays((int)day - (int)DayOfWeek.Monday);
+
+                                var seancesForCell = Model
+                                .Where(s => s.Date.Date == cellDate.Date && s.Horaire == timeSlot)
+                                .ToList();
+
+                                <td class="align-top">
+                                    @if (seancesForCell.Any())
+                                    {
+                                        foreach (var seance in seancesForCell)
+                                        {
+                                            var startTime = TimeSpan.Parse(seance.Horaire);
+                                            var endTime = seance.Date.Date + startTime + TimeSpan.FromHours(2);
+                                            <div class="mb-2">
+                                                <strong>@seance.Matiere?.Intitule</strong><br />
+                                                Enseignant: @seance.Enseignant?.Nom <br />
+                                                Salle: @seance.Salle?.Num <br />
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Create" asp-controller="Seances"
+                                           asp-route-date="@cellDate.ToString("yyyy-MM-dd")"
+                                           asp-route-horaire="@timeSlot"
+                                           asp-route-groupeId="@selectedGroupeId"
+                                           asp-route-enseignantId="@selectedEnseignantId"
+                                           class="btn btn-outline-secondary btn-sm w-100" style="height: 100%">
+                                            Ajouter
+                                        </a>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+        <h2 class="my-4">Séances Existantes</h2>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.First().Date)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Horaire)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Groupe)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Enseignant)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Matiere)</th>
+                        <th>@Html.DisplayNameFor(model => model.First().Salle)</th>
+                        <th>Heure de Fin</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Where(s => s.Date >= currentWeekStart && s.Date <= currentWeekEnd))
+                    {
+                        var horaire = TimeSpan.Parse(item.Horaire);
+                        var endTime = item.Date.Date + horaire + TimeSpan.FromHours(2);
+                        <tr>
+                            <td>@item.Date.ToShortDateString()</td>
+                            <td>@item.Horaire</td>
+                            <td>@item.Groupe?.Nom</td>
+                            <td>@item.Enseignant?.Nom</td>
+                            <td>@item.Matiere?.Intitule</td>
+                            <td>@item.Salle?.Num</td>
+                            <td>@endTime.ToString("HH:mm")</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a> |
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Details</a> |
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center mt-5">
+            Veuillez sélectionner un groupe ou un enseignant pour afficher l'emploi du temps.
+        </div>
+    }
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>

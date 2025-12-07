@@ -1,0 +1,187 @@
+﻿@using Newtonsoft.Json
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var joursJson = JsonConvert.SerializeObject(ViewBag.Jours);
+    var nombresJson = JsonConvert.SerializeObject(ViewBag.Nombres);
+}
+
+<head>
+    <!-- Ajout de Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<div class="app-content">
+    <div class="container-fluid">
+
+        <!-- Cartes Statistiques -->
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="card bg-primary text-white shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-chalkboard-teacher"></i> Total Enseignants</h5>
+                        <h3>@ViewBag.TotalEnseignants</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="card bg-success text-white shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-calendar-check"></i> Total des Séances</h5>
+                        <h3>@ViewBag.TotalSeances</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="card bg-warning text-dark shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-users"></i> Total des Étudiants</h5>
+                        <h3>@ViewBag.TotalEtudiants</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="card bg-danger text-white shadow">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-door-open"></i> Nombre de Salles</h5>
+                        <h3>@ViewBag.TotalSalles</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphe + Tableau -->
+        <div class="row mt-5">
+            <!-- Graphe circulaire -->
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Répartition des séances par jour</h5>
+                    </div>
+                    <div class="card-body d-flex">
+                        <div style="width: 50%;">
+                            <canvas id="seancesPieChart"></canvas>
+                        </div>
+                        <div class="ms-4 d-flex flex-column justify-content-center">
+                            <ul id="legendList" class="list-unstyled fw-bold text-primary"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tableau enseignants -->
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Contact des enseignants</h5>
+                    </div>
+                    <div class="card-body">
+                        <table id="enseignantsTable" class="table table-striped table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Téléphone</th>
+                                    <th>Email</th>
+                                    <th>Adresse</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var enseignant in ViewBag.Enseignants)
+                                {
+                                    <tr>
+                                        <td>@enseignant.Nom</td>
+                                        <td>@enseignant.Prenom</td>
+                                        <td><i class="fas fa-phone"></i> @enseignant.Telephone</td>
+                                        <td><i class="fas fa-envelope"></i> @enseignant.Email</td>
+                                        <td><i class="fas fa-map-marker-alt"></i> @enseignant.Adresse</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Scripts & Styles -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Initialisation du DataTable
+        $('#enseignantsTable').DataTable({
+            "pageLength": 4,
+            "language": {
+                "lengthMenu": "Afficher _MENU_ enseignants par page",
+                "zeroRecords": "Aucun enseignant trouvé",
+                "info": "Page _PAGE_ sur _PAGES_",
+                "infoEmpty": "Aucun enseignant disponible",
+                "infoFiltered": "(filtré sur _MAX_ enseignants au total)",
+                "paginate": {
+                    "previous": "Précédent",
+                    "next": "Suivant"
+                }
+            }
+        });
+
+        // Données du graphe
+        const jours = @Html.Raw(joursJson);
+        const nombres = @Html.Raw(nombresJson);
+        const couleurs = ['#EF4444', '#F97316', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+
+        if (jours.length > 0 && nombres.length > 0) {
+            const ctx = document.getElementById('seancesPieChart').getContext('2d');
+            const pieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: jours,
+                    datasets: [{
+                        label: 'Séances par jour',
+                        data: nombres,
+                        backgroundColor: couleurs,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const value = context.parsed;
+                                    const percentage = (value / total * 100).toFixed(2);
+                                    return `${context.label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Légende personnalisée
+            const legendList = document.getElementById('legendList');
+            jours.forEach((jour, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span style="display:inline-block;width:15px;height:15px;background-color:${couleurs[index]};margin-right:8px;border-radius:3px;"></span> ${jour}`;
+                legendList.appendChild(li);
+            });
+        } else {
+            document.getElementById('legendList').innerHTML = "<li>Aucune donnée à afficher</li>";
+        }
+    });
+</script>

@@ -1,0 +1,47 @@
+﻿@model IEnumerable<school.Models.Seance>
+
+@{
+    Layout = null;
+    var currentWeekStart = DateTime.Now.AddDays(-(int)DateTime.Now.DayOfWeek + (int)DayOfWeek.Monday);
+    var currentWeekEnd = currentWeekStart.AddDays(4);
+}
+
+<h2 style="text-align:center;">Emploi du Temps - Semaine @currentWeekStart.ToShortDateString() au @currentWeekEnd.ToShortDateString()</h2>
+
+<table border="1" cellspacing="0" cellpadding="5" width="100%">
+    <thead style="background-color:#ccc;">
+        <tr>
+            <th>Lundi</th>
+            <th>Mardi</th>
+            <th>Mercredi</th>
+            <th>Jeudi</th>
+            <th>Vendredi</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            @foreach (var day in new[] {
+            DayOfWeek.Monday,
+            DayOfWeek.Tuesday,
+            DayOfWeek.Wednesday,
+            DayOfWeek.Thursday,
+            DayOfWeek.Friday
+            })
+            {
+                <td valign="top">
+                    @foreach (var seance in Model.Where(s => s.Date.DayOfWeek == day && s.Date >= currentWeekStart && s.Date <= currentWeekEnd))
+                    {
+                        var start = TimeSpan.Parse(seance.Horaire);
+                        var end = seance.Date.Date + start + TimeSpan.FromHours(2);
+                        <div style="margin-bottom:10px;">
+                            <strong>@seance.Matiere?.Intitule</strong><br />
+                            @seance.Horaire - @end.ToString("HH:mm")<br />
+                            Enseignant: @seance.Enseignant?.Nom<br />
+                            Salle: @seance.Salle?.Num
+                        </div>
+                    }
+                </td>
+            }
+        </tr>
+    </tbody>
+</table>

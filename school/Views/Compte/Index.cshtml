@@ -1,0 +1,139 @@
+﻿@model school.Models.Utilisateur
+@{
+    Layout = null; // No layout for this view
+    ViewData["Title"] = "Connexion / Inscription";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion d'École - Connexion/Inscription</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+    <style>
+        /* Full-screen gradient background */
+        .auth-container {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .toggle-form {
+            transition: all 0.3s ease;
+        }
+
+            .toggle-form:hover {
+                transform: translateY(-2px);
+            }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen">
+    <div class="auth-container">
+        <div class="w-full max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <div class="inline-block bg-white p-4 rounded-full shadow-lg mb-4">
+                    <i class="fas fa-graduation-cap text-blue-600 text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white">Gestion d'École Académique</h1>
+                <p class="text-blue-100 mt-2">Système de gestion scolaire complet</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Login Form -->
+                <div id="loginForm" class="auth-card rounded-2xl p-8 shadow-xl text-white">
+                    <h2 class="text-2xl font-bold mb-6 text-center">Connexion</h2>
+                    <form method="post" asp-action="Login">
+                        <div class="mb-5">
+                            <label for="loginEmail" class="block mb-2 font-medium">Email</label>
+                            <input type="email" id="loginEmail" name="email" class="w-full pl-10 pr-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 focus:outline-none focus:border-blue-300 form-input placeholder-blue-200" placeholder="votre@email.com" required>
+                        </div>
+                        <div class="mb-6">
+                            <label for="loginPassword" class="block mb-2 font-medium">Mot de passe</label>
+                            <input type="password" id="loginPassword" name="password" class="w-full pl-10 pr-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 focus:outline-none focus:border-blue-300 form-input placeholder-blue-200" placeholder="••••••••" required>
+                            <button type="button" class="absolute right-3 top-3 text-blue-200 hover:text-white" id="toggleLoginPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <button type="submit" class="w-full bg-white text-blue-600 py-3 px-4 rounded-lg font-bold hover:bg-blue-50 transition duration-300 mb-4">
+                            Se connecter
+                        </button>
+                        <div class="text-center text-sm">
+                            <p>Vous n'avez pas de compte? <button type="button" id="showRegister" class="text-blue-200 font-medium hover:text-white toggle-form">S'inscrire</button></p>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerForm" class="auth-card rounded-2xl p-8 shadow-xl text-white hidden md:block">
+                    <h2 class="text-2xl font-bold mb-6 text-center">Inscription</h2>
+                    <form method="post" asp-action="Register">
+                        <div class="mb-4">
+                            <label for="registerName" class="block mb-2 font-medium">Nom complet</label>
+                            <input type="text" id="registerName" name="Username" class="w-full pl-10 pr-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 focus:outline-none focus:border-blue-300 form-input placeholder-blue-200" placeholder="Jean Dupont" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="registerEmail" class="block mb-2 font-medium">Email</label>
+                            <input type="email" id="registerEmail" name="Email" class="w-full pl-10 pr-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 focus:outline-none focus:border-blue-300 form-input placeholder-blue-200" placeholder="votre@email.com" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="registerPassword" class="block mb-2 font-medium">Mot de passe</label>
+                            <input type="password" id="registerPassword" name="Password" class="w-full pl-10 pr-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 focus:outline-none focus:border-blue-300 form-input placeholder-blue-200" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="w-full bg-white text-blue-600 py-3 px-4 rounded-lg font-bold hover:bg-blue-50 transition duration-300 mb-4">
+                            S'inscrire
+                        </button>
+                        <div class="text-center text-sm">
+                            <p>Vous avez déjà un compte? <button type="button" id="showLogin" class="text-blue-200 font-medium hover:text-white toggle-form">Se connecter</button></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Vérification et affichage des messages d'alerte
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <text>
+                    toastr.success('@TempData["SuccessMessage"]', 'Succès');
+            </text>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <text>
+                    toastr.error('@TempData["ErrorMessage"]', 'Erreur');
+            </text>
+        }
+
+        // Logique pour l'affichage du formulaire
+        document.getElementById('showRegister').addEventListener('click', function () {
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+        });
+
+        document.getElementById('showLogin').addEventListener('click', function () {
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

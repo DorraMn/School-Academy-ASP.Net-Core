@@ -1,0 +1,75 @@
+﻿@model school.Models.Enseignant
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    h1, h4 {
+        color: #343a40;
+    }
+
+    .container-box {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .row dt {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .row dd {
+        margin-bottom: 10px;
+        color: #212529;
+    }
+
+    .btn-link {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+        margin-right: 15px;
+    }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+    .links-container {
+        margin-top: 20px;
+    }
+</style>
+
+<div class="col-md-8 offset-md-2 container-box">
+    <h1 class="mb-4">Détails</h1>
+
+    <h4 class="mb-3">Enseignant</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Nom)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Nom)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Prenom)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Prenom)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Telephone)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Telephone)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Adresse)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Adresse)</dd>
+    </dl>
+
+    <div class="links-container">
+        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-link">✏️ Modifier</a>
+        <a asp-action="Index" class="btn-link">← Retour à la liste</a>
+    </div>
+</div>

@@ -1,0 +1,180 @@
+﻿@model school.Models.Seance
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<!-- CSS pour la page -->
+<style>
+    body {
+        background-color: #f4f7fa;
+        font-family: 'Arial', sans-serif;
+    }
+
+    h1 {
+        font-size: 2.5rem;
+        color: #343a40;
+    }
+
+    h4 {
+        font-size: 1.5rem;
+        color: #6c757d;
+    }
+
+    hr {
+        border-top: 2px solid #28a745;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .control-label {
+        font-weight: bold;
+        color: #495057;
+    }
+
+    input.form-control, select.form-control {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px;
+        transition: border-color 0.3s;
+    }
+
+        input.form-control:focus, select.form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+        }
+
+    .text-danger {
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+</style>
+
+<h1 class="text-center my-4">Créer une Séance</h1>
+<h4 class="text-center">Formulaire de création d'une séance</h4>
+<hr />
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="form-group">
+                <label asp-for="Date" class="control-label">Date de la séance</label>
+                <input asp-for="Date" class="form-control" type="date" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Horaire" class="control-label">Horaire</label>
+                <select asp-for="Horaire" class="form-control">
+                    <option value="">Sélectionnez un horaire</option>
+                    <option value="08:00">08:00</option>
+                    <option value="10:00">10:00</option>
+                    <option value="12:00">12:00</option>
+                    <option value="14:00">14:00</option>
+                    <option value="16:00">16:00</option>
+                </select>
+                <span asp-validation-for="Horaire" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="GroupeId" class="control-label">Groupe</label>
+                <select asp-for="GroupeId" class="form-control" asp-items="ViewBag.GroupeId ?? new SelectList(Enumerable.Empty<SelectListItem>())">
+                    <option value="">Sélectionnez un groupe</option>
+                </select>
+                <span asp-validation-for="GroupeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EnseignantId" class="control-label">Enseignant</label>
+                <select asp-for="EnseignantId" class="form-control" asp-items="ViewBag.EnseignantId ?? new SelectList(Enumerable.Empty<SelectListItem>())">
+                    <option value="">Sélectionnez un enseignant</option>
+                </select>
+                <span asp-validation-for="EnseignantId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="MatiereId" class="control-label">Matière</label>
+                <select asp-for="MatiereId" class="form-control" asp-items="ViewBag.MatiereId ?? new SelectList(Enumerable.Empty<SelectListItem>())">
+                    <option value="">Sélectionnez une matière</option>
+                </select>
+                <span asp-validation-for="MatiereId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SalleId" class="control-label">Salle</label>
+                <select asp-for="SalleId" class="form-control" asp-items="ViewBag.SalleId ?? new SelectList(Enumerable.Empty<SelectListItem>())">
+                    <option value="">Sélectionnez une salle</option>
+                </select>
+                <span asp-validation-for="SalleId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group text-center">
+                <input type="submit" value="Créer la séance" class="btn btn-success btn-lg" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+</div>
+
+
+
+
+
+
+
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const dateInput = document.querySelector('input[type="date"]');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+
+            dateInput.addEventListener('input', function () {
+                const selectedDate = new Date(this.value);
+                const day = selectedDate.getDay(); // 0 = dimanche, 6 = samedi
+
+                if (day === 0 || day === 6) {
+                    alert("Les séances ne peuvent pas être planifiées un samedi ou un dimanche.");
+                    this.value = '';
+                }
+            });
+        });
+    </script>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
+
+
+
+
+
+

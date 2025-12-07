@@ -1,0 +1,73 @@
+﻿@model school.Models.Matiere
+
+@{
+    ViewData["Title"] = "Modifier Matière";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    h1, h4 {
+        color: #343a40;
+    }
+
+    .edit-box {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        margin-top: 30px;
+    }
+
+    label {
+        font-weight: 500;
+        color: #555;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .btn-link {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+</style>
+
+<div class="col-md-6 offset-md-3 edit-box">
+    <h1 class="mb-4">Modifier</h1>
+
+    <h4>Matière</h4>
+    <hr />
+    <form asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group mb-3">
+            <label asp-for="Intitule" class="control-label"></label>
+            <input asp-for="Intitule" class="form-control" />
+            <span asp-validation-for="Intitule" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Enregistrer" class="btn btn-primary" />
+            <a asp-action="Index" class="btn btn-link">Retour à la liste</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,58 @@
+﻿@model school.Models.Matiere
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    h1, h4 {
+        color: #343a40;
+    }
+
+    .details-box {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        margin-top: 30px;
+    }
+
+    dt {
+        font-weight: 600;
+        color: #555;
+    }
+
+    .btn-link {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+</style>
+
+<div class="col-md-6 offset-md-3 details-box">
+    <h1 class="mb-4">Détails</h1>
+
+    <h4>Matière</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.Intitule)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Intitule)
+        </dd>
+    </dl>
+
+    <div class="mt-3">
+        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-link">Modifier</a> |
+        <a asp-action="Index" class="btn-link">Retour à la liste</a>
+    </div>
+</div>
